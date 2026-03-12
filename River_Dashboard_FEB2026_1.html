@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>River Acoustics · Sales Dashboard FEB 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0d12;
+    --bg2: #111520;
+    --bg3: #161c2a;
+    --card: #131929;
+    --border: #1e2d47;
+    --accent: #00c3ff;
+    --accent2: #7b5cf0;
+    --accent3: #00e5a0;
+    --warn: #ff6b35;
+    --text: #e8edf5;
+    --text2: #7a8ba3;
+    --text3: #3d5070;
+    --gold: #f0b429;
+    --red: #ff4560;
+    --green: #00e5a0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1829 0%, #0a1020 50%, #0d1829 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .brand-text h1 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .brand-text p {
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    background: rgba(0,195,255,0.1);
+    border: 1px solid rgba(0,195,255,0.3);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* TABS */
+  .tabs-container {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 14px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-icon { font-size: 15px; }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-title h2 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .section-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .section-title .subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-left: auto;
+  }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0,195,255,0.3);
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+  }
+  .stat-card.green { --card-accent: var(--green); }
+  .stat-card.purple { --card-accent: var(--accent2); }
+  .stat-card.gold { --card-accent: var(--gold); }
+  .stat-card.red { --card-accent: var(--red); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .stat-value {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .stat-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .stat-badge.up { background: rgba(0,229,160,0.15); color: var(--green); }
+  .stat-badge.dn { background: rgba(255,69,96,0.15); color: var(--red); }
+
+  /* CHARTS */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chart-title span { color: var(--text2); font-size: 11px; }
+  canvas { width: 100% !important; }
+
+  /* TABLE */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-header h3 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead tr {
+    background: rgba(255,255,255,0.03);
+  }
+  th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  th.right, td.right { text-align: right; }
+  td {
+    padding: 10px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .rank-num {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .product-name { color: var(--text); font-weight: 500; }
+  .num-val {
+    font-family: 'Chakra Petch', sans-serif;
+    color: var(--accent);
+  }
+  .num-green { font-family: 'Chakra Petch', sans-serif; color: var(--green); }
+  .num-gold { font-family: 'Chakra Petch', sans-serif; color: var(--gold); }
+  .num-red { font-family: 'Chakra Petch', sans-serif; color: var(--red); }
+  .grade-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 8px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .grade-S { background: rgba(0,195,255,0.15); color: var(--accent); }
+  .grade-A { background: rgba(0,229,160,0.15); color: var(--green); }
+  .grade-C { background: rgba(255,69,96,0.15); color: var(--red); }
+
+  /* BAR INLINE */
+  .bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .bar-bg {
+    flex: 1; height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+
+  /* CHANNEL SPLIT */
+  .channel-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .channel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .channel-logo { font-size: 28px; margin-bottom: 10px; }
+  .channel-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .channel-revenue {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .channel-pct { font-size: 12px; color: var(--text2); }
+  .channel-profit {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  /* SUMMARY BOX */
+  .summary-box {
+    background: linear-gradient(135deg, rgba(0,195,255,0.05), rgba(123,92,240,0.05));
+    border: 1px solid rgba(0,195,255,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .summary-box h3 {
+    font-family: 'Chakra Petch', sans-serif;
+    color: var(--accent);
+    font-size: 14px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .summary-item { }
+  .summary-item label {
+    display: block;
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .summary-item .val {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  @media (max-width: 768px) {
+    .main { padding: 16px; }
+    .header { padding: 14px 16px; }
+    .tabs-container { padding: 0 16px; }
+    .chart-grid, .chart-grid-3 { grid-template-columns: 1fr; }
+    .channel-cards { grid-template-columns: repeat(2,1fr); }
+    .stat-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="brand-icon">🔊</div>
+    <div class="brand-text">
+      <h1>RIVER ACOUSTICS</h1>
+      <p>Sales Intelligence · February 2026</p>
+    </div>
+  </div>
+  <div class="header-badge">FEB 2026 REPORT</div>
+</div>
+
+<div class="tabs-container">
+  <button class="tab-btn active" onclick="showTab('overview')">
+    <span class="tab-icon">📊</span> ภาพรวม
+  </button>
+  <button class="tab-btn" onclick="showTab('agents')">
+    <span class="tab-icon">🤝</span> ตัวแทนจำหน่าย
+  </button>
+  <button class="tab-btn" onclick="showTab('retail')">
+    <span class="tab-icon">🛒</span> ขายปลีก (Zort)
+  </button>
+  <button class="tab-btn" onclick="showTab('shopee')">
+    <span class="tab-icon">🟠</span> Shopee
+  </button>
+  <button class="tab-btn" onclick="showTab('lazada')">
+    <span class="tab-icon">🔵</span> LAZADA
+  </button>
+  <button class="tab-btn" onclick="showTab('ads')">
+    <span class="tab-icon">📢</span> ROAS & Ads
+  </button>
+</div>
+
+<div class="main">
+
+<!-- ==================== OVERVIEW ==================== -->
+<div id="page-overview" class="page active">
+  <div class="section-title">
+    <div class="dot"></div>
+    <h2>ภาพรวมยอดขาย กุมภาพันธ์ 2026</h2>
+    <span class="subtitle">1 ก.พ. – 28 ก.พ. 2569</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-label">ยอดขายรวมทุกช่องทาง</div>
+      <div class="stat-value" style="color:var(--accent)">11.75M</div>
+      <div class="stat-sub">฿11,754,660</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">ตัวแทนจำหน่าย</div>
+      <div class="stat-value">7.35M</div>
+      <div class="stat-sub">฿7,353,456 · 62.6%</div>
+      <div class="stat-badge up">↑ ช่องทางหลัก</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">ขายปลีก (Zort)</div>
+      <div class="stat-value">2.32M</div>
+      <div class="stat-sub">฿2,319,371 · 19.7%</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Shopee</div>
+      <div class="stat-value">1.90M</div>
+      <div class="stat-sub">฿1,895,526 · 16.1%</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">LAZADA</div>
+      <div class="stat-value">186K</div>
+      <div class="stat-sub">฿186,308 · 1.6%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ยิง Ads (Facebook)</div>
+      <div class="stat-value" style="color:var(--warn)">256K</div>
+      <div class="stat-sub">฿256,232 ค่าโฆษณา</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">OVERALL ROAS</div>
+      <div class="stat-value" style="color:var(--green)">44.4x</div>
+      <div class="stat-sub">Best: Ultra 1860 · 4,695x</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">จำนวน SKU ที่ขายได้</div>
+      <div class="stat-value">36+</div>
+      <div class="stat-sub">สินค้า River Acoustics</div>
+    </div>
+  </div>
+
+  <div class="chart-grid-3">
+    <div class="chart-card">
+      <div class="chart-title">สัดส่วนยอดขายแต่ละช่องทาง</div>
+      <canvas id="chartChannelPie" height="260"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">สินค้าขายดีอันดับต้น (ยอดรวมทุกช่องทาง ฿)</div>
+      <canvas id="chartTopProducts" height="260"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card full" style="margin-bottom:28px">
+    <div class="chart-title">Top Products — ZORT Revenue Bar</div>
+    <canvas id="chartZortBar" height="160"></canvas>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h3>สินค้าขายดีสูงสุด (ZORT + Shopee)</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>สินค้า</th>
+          <th class="right">ZORT (฿)</th>
+          <th class="right">Shopee (฿)</th>
+          <th class="right">รวม (฿)</th>
+          <th class="right">% ของทั้งหมด</th>
+        </tr>
+      </thead>
+      <tbody id="tbTopProducts"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== AGENTS ==================== -->
+<div id="page-agents" class="page">
+  <div class="section-title">
+    <div class="dot" style="background:var(--green)"></div>
+    <h2>ตัวแทนจำหน่าย</h2>
+    <span class="subtitle">ยอดรวม ฿7,353,456</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card green">
+      <div class="stat-label">ยอดรวมตัวแทน</div>
+      <div class="stat-value" style="color:var(--green)">7.35M</div>
+      <div class="stat-sub">฿7,353,455.66</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">จำนวนชิ้นรวม</div>
+      <div class="stat-value">905</div>
+      <div class="stat-sub">ชิ้น</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">จำนวนตัวแทน</div>
+      <div class="stat-value">26</div>
+      <div class="stat-sub">ราย</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">ตัวแทนสูงสุด</div>
+      <div class="stat-value" style="font-size:14px">เอไอ-ไพศาล</div>
+      <div class="stat-sub">฿955,793 (นครสวรรค์)</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 ตัวแทนจำหน่าย (ยอดขาย ฿)</div>
+      <canvas id="chartAgentTop10" height="280"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">สินค้าที่ตัวแทนซื้อมากสุด</div>
+      <canvas id="chartAgentProduct" height="280"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>รายชื่อตัวแทนจำหน่าย · FEB 2026</h3></div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ชื่อตัวแทน</th>
+          <th class="right">จำนวน (ชิ้น)</th>
+          <th class="right">ยอดรวม (฿)</th>
+          <th>สัดส่วน</th>
+        </tr>
+      </thead>
+      <tbody id="tbAgents"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== RETAIL ==================== -->
+<div id="page-retail" class="page">
+  <div class="section-title">
+    <div class="dot" style="background:var(--accent2)"></div>
+    <h2>ขายปลีก (ZORT)</h2>
+    <span class="subtitle">ยอด ZORT ลบ ยอดตัวแทน</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card purple">
+      <div class="stat-label">ยอดปลีกรวม</div>
+      <div class="stat-value" style="color:var(--accent2)">2.32M</div>
+      <div class="stat-sub">฿2,319,371.25</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ต้นทุนที่ซื้อจากคนอื่น</div>
+      <div class="stat-value">874K</div>
+      <div class="stat-sub">฿873,642 (สินค้านอก)</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">ZORT รวมทั้งหมด</div>
+      <div class="stat-value">9.67M</div>
+      <div class="stat-sub">฿9,672,827</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">ยอดตัวแทน (หักออก)</div>
+      <div class="stat-value" style="color:var(--gold)">7.35M</div>
+      <div class="stat-sub">= ยอด ZORT - ตัวแทน</div>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <h3>📌 การแยกยอดขายปลีก</h3>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <label>ZORT รวม</label>
+        <div class="val" style="color:var(--accent)">฿9,672,827</div>
+      </div>
+      <div class="summary-item">
+        <label>หัก: ตัวแทนจำหน่าย</label>
+        <div class="val" style="color:var(--red)">– ฿7,353,456</div>
+      </div>
+      <div class="summary-item">
+        <label>= ยอดขายปลีก</label>
+        <div class="val" style="color:var(--green)">= ฿2,319,371</div>
+      </div>
+      <div class="summary-item">
+        <label>ต้นทุนสินค้าที่ซื้อมาขาย</label>
+        <div class="val" style="color:var(--warn)">฿873,642</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">ต้นทุนปลีก (สินค้าที่ซื้อมาขาย) รายสินค้า</div>
+      <canvas id="chartRetailCost" height="280"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">สัดส่วนต้นทุนปลีก</div>
+      <canvas id="chartRetailCostPie" height="280"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>ต้นทุนสินค้าปลีกที่ซื้อจากภายนอก</h3></div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>สินค้า</th>
+          <th class="right">จำนวน</th>
+          <th class="right">ต้นทุนรวม (฿)</th>
+          <th>สัดส่วน</th>
+        </tr>
+      </thead>
+      <tbody id="tbRetailCost"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SHOPEE ==================== -->
+<div id="page-shopee" class="page">
+  <div class="section-title">
+    <div class="dot" style="background:var(--warn)"></div>
+    <h2>Shopee</h2>
+    <span class="subtitle">ยอดรวม ฿1,895,526</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card gold">
+      <div class="stat-label">รายได้จาก Shopee</div>
+      <div class="stat-value" style="color:var(--gold)">1.90M</div>
+      <div class="stat-sub">฿1,895,526</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ต้นทุนรวม</div>
+      <div class="stat-value">1.55M</div>
+      <div class="stat-sub">฿1,547,887</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">กำไรรวม</div>
+      <div class="stat-value" style="color:var(--green)">348K</div>
+      <div class="stat-sub">฿348,139</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Margin เฉลี่ย</div>
+      <div class="stat-value">18.3%</div>
+      <div class="stat-sub">กำไร / รายได้</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">กำไรรายสินค้า Shopee (฿)</div>
+      <canvas id="chartShopeeProfit" height="300"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Margin % รายสินค้า</div>
+      <canvas id="chartShopeeMargin" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>รายละเอียดยอดขาย Shopee</h3></div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>สินค้า</th>
+          <th class="right">ต้นทุน (฿)</th>
+          <th class="right">รายได้ (฿)</th>
+          <th class="right">กำไร (฿)</th>
+          <th class="right">Margin</th>
+        </tr>
+      </thead>
+      <tbody id="tbShopee"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== LAZADA ==================== -->
+<div id="page-lazada" class="page">
+  <div class="section-title">
+    <div class="dot" style="background:#0f6eff"></div>
+    <h2>LAZADA</h2>
+    <span class="subtitle">ยอดรวม ฿186,308</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card" style="--card-accent:#0f6eff">
+      <div class="stat-label">รายได้จาก LAZADA</div>
+      <div class="stat-value" style="color:#4d9fff">186K</div>
+      <div class="stat-sub">฿186,307.60</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ต้นทุนรวม</div>
+      <div class="stat-value">150K</div>
+      <div class="stat-sub">฿150,232</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">กำไรรวม</div>
+      <div class="stat-value" style="color:var(--green)">36K</div>
+      <div class="stat-sub">฿36,076</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Margin</div>
+      <div class="stat-value">19.4%</div>
+      <div class="stat-sub">เฉลี่ยทั้ง channel</div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>รายการขาย LAZADA · FEB 2026</h3></div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>สินค้า</th>
+          <th class="right">ต้นทุน (฿)</th>
+          <th class="right">รายได้ (฿)</th>
+          <th class="right">กำไร (฿)</th>
+          <th class="right">Margin %</th>
+        </tr>
+      </thead>
+      <tbody id="tbLazada"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== ADS / ROAS ==================== -->
+<div id="page-ads" class="page">
+  <div class="section-title">
+    <div class="dot" style="background:var(--gold)"></div>
+    <h2>ROAS & Ads Performance</h2>
+    <span class="subtitle">Facebook Ads · FEB 2026</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card gold">
+      <div class="stat-label">ค่า Ads รวม</div>
+      <div class="stat-value" style="color:var(--gold)">256K</div>
+      <div class="stat-sub">฿256,232</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Revenue จาก Ads</div>
+      <div class="stat-value" style="color:var(--green)">11.38M</div>
+      <div class="stat-sub">฿11,376,346</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Overall ROAS</div>
+      <div class="stat-value" style="color:var(--accent)">44.4x</div>
+      <div class="stat-sub">ทุก ฿1 ได้คืน ฿44.4</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Best ROAS</div>
+      <div class="stat-value" style="color:var(--accent2)">4,695x</div>
+      <div class="stat-sub">Ultra 1860</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">ROAS รายสินค้า (x)</div>
+      <canvas id="chartROAS" height="280"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Spend vs Revenue รายสินค้า</div>
+      <canvas id="chartSpendRev" height="280"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>ROAS Report รายสินค้า</h3></div>
+    <table>
+      <thead>
+        <tr>
+          <th>สินค้า</th>
+          <th class="right">Ads</th>
+          <th class="right">Clicks</th>
+          <th class="right">Spend (฿)</th>
+          <th class="right">Revenue (฿)</th>
+          <th class="right">ROAS</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody id="tbROAS"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ==================== DATA ====================
+const channelData = {
+  labels: ['ตัวแทนจำหน่าย', 'ขายปลีก (Zort)', 'Shopee', 'LAZADA'],
+  values: [7353456, 2319371, 1895526, 186308],
+  colors: ['#00e5a0','#7b5cf0','#ff6b35','#4d9fff']
+};
+
+const zortTopProducts = [
+  { name: 'River Acoustics G15', zort: 2784657, shopee: 468430 },
+  { name: 'River Acoustics DM-1000', zort: 1451583, shopee: 614112 },
+  { name: 'River Acoustics G12', zort: 1225781, shopee: 73968 },
+  { name: 'River Acoustics S15 MK2', zort: 602248, shopee: 70249 },
+  { name: 'X PRO AUDIO MIX12', zort: 406490, shopee: 51953 },
+  { name: 'River Acoustics K10', zort: 557678, shopee: 87555 },
+  { name: 'River Acoustics K18', zort: 384397, shopee: 31797 },
+  { name: 'Ultra 1860 Set4', zort: 453934, shopee: 9653 },
+  { name: 'River Acoustics S12', zort: 309056, shopee: 40319 },
+  { name: 'River Acoustics K15', zort: 268391, shopee: 116824 },
+  { name: 'X PRO AUDIO M-5000', zort: 260390, shopee: 53411 },
+  { name: 'Ultra 1860 Set 4x2', zort: 280330, shopee: 0 },
+];
+
+const agentsData = [
+  { name: 'บจก.เอไอ-ไพศาล นครสวรรค์', qty: 189, total: 955793 },
+  { name: 'ร้าน เจ.เจ.ซาวด์', qty: 98, total: 992285 },
+  { name: 'บจก.เอไอ-ไพศาล ลำปาง', qty: 71, total: 408310 },
+  { name: 'บจก.อุบลสายฟ้า', qty: 52, total: 577728 },
+  { name: 'บจก.ทีที อินเตอร์เทรดดิ้ง', qty: 50, total: 612122 },
+  { name: 'บจก.เมืองคอน อิเล็กทรอนิคส์', qty: 25, total: 290640 },
+  { name: 'บจก.ฮิปโป ออดิโอ', qty: 25, total: 146454 },
+  { name: 'บจก.พีเอ ซาวด์ เซนเตอร์', qty: 36, total: 339538 },
+  { name: 'เอส อาร์ ซาวด์', qty: 64, total: 419176 },
+  { name: 'บจก.เอ็ม.เอ. ดิสทริบิวชั่น', qty: 59, total: 471270 },
+  { name: 'หจก.ดนตรีซินฮง', qty: 28, total: 310640 },
+  { name: 'บจก.ฟ้าฉาย เอ็นจิเนียริ่ง', qty: 27, total: 206565 },
+  { name: 'ร้าน Pk music (2)', qty: 15, total: 202800 },
+  { name: 'บจก.อัศวมิวสิค', qty: 22, total: 206916 },
+  { name: 'บจก.ซาวด์ดีดี กรุ๊ป', qty: 22, total: 172041 },
+  { name: 'พี.ซาวด์ ซิสเต็มส์', qty: 3, total: 106000 },
+  { name: 'บจก.นิวมิกเซอร์ สโตร์', qty: 7, total: 119000 },
+  { name: 'บจก.นิยมศิลป์ไฮไฟ', qty: 5, total: 61200 },
+  { name: 'บจก.เทอร์มินอล โซลูชั่น', qty: 5, total: 47280 },
+  { name: 'ร้าน Pk music (1)', qty: 10, total: 82967 },
+  { name: 'บจก.โน้ตซาวด์ ซิสเท็ม', qty: 7, total: 86243 },
+  { name: 'บจก.ถวิลซาวด์ ซิสเต็มส์', qty: 4, total: 41280 },
+  { name: 'บจก.โปรปลั๊กอิน', qty: 4, total: 47680 },
+  { name: 'บจก.เพอร์เฟคท์ แบนด์', qty: 10, total: 39127 },
+  { name: 'ร้านสาธิตวิทยุ', qty: 9, total: 92708 },
+  { name: 'หจก.ก้าวเจริญ ซาวด์', qty: 4, total: 30255 },
+];
+
+const retailCostData = [
+  { name: 'River Acoustics G15', qty: 20, cost: 283840 },
+  { name: 'River Acoustics DM-1000', qty: 37, cost: 256306 },
+  { name: 'River Acoustics K15', qty: 19, cost: 149665 },
+  { name: 'River Acoustics G12', qty: 6, cost: 65790 },
+  { name: 'River Acoustics S12', qty: 2, cost: 35040 },
+  { name: 'River Acoustics K10', qty: 4, cost: 27000 },
+  { name: 'X PRO AUDIO MIX12', qty: 6, cost: 21600 },
+  { name: 'ถุงคลุม S12', qty: 12, cost: 12198 },
+  { name: 'River Acoustics LW12', qty: 1, cost: 11610 },
+  { name: 'ถุงคลุม G15', qty: 9, cost: 10593 },
+];
+
+const shopeeData = [
+  { name: 'River Acoustics DM-1000', cost: 522515, rev: 614112, profit: 91597 },
+  { name: 'River Acoustics G15', cost: 422576, rev: 468430, profit: 45854 },
+  { name: 'X PRO AUDIO MIX12 + NFC BLS', cost: 148353, rev: 146719, profit: -1634 },
+  { name: 'River Acoustics K15', cost: 106160, rev: 116824, profit: 10664 },
+  { name: 'X PRO AUDIO M-5000', cost: 21019, rev: 53411, profit: 32392 },
+  { name: 'X PRO AUDIO MIX12', cost: 25385, rev: 47963, profit: 22578 },
+  { name: 'River Acoustics K10', cost: 76230, rev: 87555, profit: 11325 },
+  { name: 'River Acoustics G12', cost: 38166, rev: 73968, profit: 35802 },
+  { name: 'River Acoustics S15 MK2 สีดำ', cost: 14659, rev: 23065, profit: 8406 },
+  { name: 'River Acoustics K18', cost: 17800, rev: 31797, profit: 13997 },
+  { name: 'River Acoustics KM-1', cost: 15973, rev: 32455, profit: 16483 },
+  { name: 'River Acoustics S15 MK2', cost: 29318, rev: 47184, profit: 17866 },
+  { name: 'River Acoustics S12 สีดำ', cost: 26108, rev: 40319, profit: 14211 },
+  { name: 'River Acoustics LW12', cost: 34830, rev: 35904, profit: 1074 },
+  { name: 'River Acoustics ULTRA 60', cost: 2982, rev: 9653, profit: 6671 },
+  { name: 'River Acoustics S358-P', cost: 11877, rev: 16889, profit: 5012 },
+  { name: 'COMPACT RACK X PRO MIX12', cost: 9600, rev: 10024, profit: 424 },
+  { name: 'อื่นๆ', cost: 31351, rev: 39366, profit: 8015 },
+];
+
+const lazadaData = [
+  { name: 'River Acoustics DM-1000', cost: 7200*12, rev: 93635, profit: 93635-86400 },
+  { name: 'River Acoustics G15', cost: 7809*2, rev: 16561, profit: 16561-15618 },
+  { name: 'River Acoustics K15', cost: 24270, rev: 25396, profit: 1126 },
+  { name: 'River Acoustics S15 MKII สีดำ', cost: 16050, rev: 26406, profit: 10356 },
+  { name: 'River Acoustics S12 MKII Black', cost: 13054, rev: 21605, profit: 8551 },
+  { name: 'River Acoustics KM-1', cost: 1638, rev: 3699, profit: 2061 },
+  { name: 'อื่นๆ', cost: 2211, rev: 2007, profit: -204 },
+];
+
+const roasData = [
+  { name: 'River Acoustics G15', ads: 12, clicks: 7240, spend: 44904, rev: 3267557, roas: 72.8, grade: 'S' },
+  { name: 'River Acoustics G12', ads: 3, clicks: 927, spend: 5580, rev: 1327651, roas: 237.9, grade: 'S' },
+  { name: 'River Acoustics DM-1000', ads: 13, clicks: 8200, spend: 45572, rev: 2093515, roas: 45.9, grade: 'A' },
+  { name: 'River Acoustics K10', ads: 1, clicks: 3183, spend: 12850, rev: 645233, roas: 50.2, grade: 'S' },
+  { name: 'River Acoustics K15', ads: 1, clicks: 181, spend: 2331, rev: 427575, roas: 183.4, grade: 'S' },
+  { name: 'River Acoustics K18', ads: 1, clicks: 16, spend: 3765, rev: 424194, roas: 112.7, grade: 'S' },
+  { name: 'X PRO AUDIO MIX12', ads: 6, clicks: 3017, spend: 8540, rev: 458443, roas: 53.7, grade: 'S' },
+  { name: 'X PRO AUDIO M-5000', ads: 1, clicks: 207, spend: 450, rev: 313801, roas: 696.9, grade: 'S' },
+  { name: 'River Acoustics Ultra 1860', ads: 3, clicks: 27, spend: 172, rev: 808392, roas: 4694.8, grade: 'S' },
+  { name: 'River Acoustics S15 MK2', ads: 22, clicks: 11208, spend: 73093, rev: 800532, roas: 11.0, grade: 'C' },
+  { name: 'River Acoustics S12', ads: 10, clicks: 8343, spend: 31992, rev: 349375, roas: 10.9, grade: 'C' },
+  { name: 'อื่นๆ', ads: 10, clicks: 7098, spend: 26982, rev: 460079, roas: 17.1, grade: 'C' },
+];
+
+// ==================== HELPERS ====================
+function fmt(n) {
+  if (n >= 1000000) return '฿' + (n/1000000).toFixed(2) + 'M';
+  if (n >= 1000) return '฿' + Math.round(n).toLocaleString();
+  return '฿' + n.toFixed(0);
+}
+function fmtNum(n) { return Math.round(n).toLocaleString(); }
+function pct(val, total) { return ((val/total)*100).toFixed(1) + '%'; }
+
+// ==================== TABS ====================
+function showTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ==================== CHART DEFAULTS ====================
+Chart.defaults.color = '#7a8ba3';
+Chart.defaults.borderColor = '#1e2d47';
+Chart.defaults.font.family = 'Sarabun';
+
+function makeHBar(id, labels, data, colors, opts={}) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: colors || '#00c3ff', borderRadius: 6, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: {
+        label: ctx => ' ฿' + Math.round(ctx.raw).toLocaleString()
+      }}},
+      scales: {
+        x: { grid: { color: '#1e2d47' }, ticks: { callback: v => v>=1e6?'฿'+(v/1e6).toFixed(1)+'M':'฿'+(v/1e3).toFixed(0)+'K' }},
+        y: { grid: { display: false }, ticks: { font: { size: 11 } }}
+      },
+      ...opts
+    }
+  });
+}
+
+function makePie(id, labels, data, colors) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: colors, borderColor: '#0a0d12', borderWidth: 3 }]
+    },
+    options: {
+      responsive: true,
+      cutout: '62%',
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 14, font: { size: 11 }, color: '#7a8ba3' }},
+        tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ฿' + ctx.raw.toLocaleString() + ' (' + pct(ctx.raw, ctx.dataset.data.reduce((a,b)=>a+b,0)) + ')' }}
+      }
+    }
+  });
+}
+
+// ==================== BUILD CHARTS ====================
+window.addEventListener('DOMContentLoaded', () => {
+
+  // Overview: Channel Pie
+  makePie('chartChannelPie', channelData.labels, channelData.values, channelData.colors);
+
+  // Overview: Top products bar (Horizontal stacked)
+  const top8 = zortTopProducts.slice(0,8);
+  new Chart(document.getElementById('chartTopProducts'), {
+    type: 'bar',
+    data: {
+      labels: top8.map(d => d.name.replace('River Acoustics ','').replace('X PRO AUDIO ','')),
+      datasets: [
+        { label: 'ZORT', data: top8.map(d=>d.zort), backgroundColor: '#00c3ff', borderRadius: 4 },
+        { label: 'Shopee', data: top8.map(d=>d.shopee), backgroundColor: '#ff6b35', borderRadius: 4 },
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: ctx => ' '+ctx.dataset.label+': ฿'+ctx.raw.toLocaleString() }}},
+      scales: {
+        x: { stacked: true, grid: { color: '#1e2d47' }, ticks: { callback: v => '฿'+(v/1e6).toFixed(1)+'M' }},
+        y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } }}
+      }
+    }
+  });
+
+  // ZORT Bar
+  new Chart(document.getElementById('chartZortBar'), {
+    type: 'bar',
+    data: {
+      labels: zortTopProducts.map(d=>d.name.replace('River Acoustics ','').replace('X PRO AUDIO ','')),
+      datasets: [{ data: zortTopProducts.map(d=>d.zort+d.shopee), backgroundColor: zortTopProducts.map((_,i)=>`hsl(${200+i*15},70%,55%)`), borderRadius: 6 }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ฿'+ctx.raw.toLocaleString() }}},
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } }},
+        y: { grid: { color: '#1e2d47' }, ticks: { callback: v => '฿'+(v/1e6).toFixed(1)+'M' }}
+      }
+    }
+  });
+
+  // Top products table
+  const totalRev = zortTopProducts.reduce((s,d)=>s+d.zort+d.shopee,0);
+  const tbody = document.getElementById('tbTopProducts');
+  zortTopProducts.forEach((d,i) => {
+    const total = d.zort + d.shopee;
+    tbody.innerHTML += `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="product-name">${d.name}</td>
+      <td class="right num-val">${fmtNum(d.zort)}</td>
+      <td class="right" style="color:var(--warn)">${fmtNum(d.shopee)}</td>
+      <td class="right num-green">${fmtNum(total)}</td>
+      <td class="right">
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${(total/totalRev*100).toFixed(0)}%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+          <span style="font-size:11px;color:var(--text2);min-width:38px">${pct(total,totalRev)}</span>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  // Agents
+  const agentSorted = [...agentsData].sort((a,b)=>b.total-a.total);
+  const top10agents = agentSorted.slice(0,10);
+  makeHBar('chartAgentTop10',
+    top10agents.map(d=>d.name.replace('บจก.','').replace('บริษัท ','')),
+    top10agents.map(d=>d.total),
+    top10agents.map((_,i)=>`hsl(${160+i*12},60%,50%)`)
+  );
+
+  // Agent products pie
+  const agentProducts = {};
+  // Aggregate from raw data logic — use approximation from sheet2 sums
+  const ap = [
+    ['River Acoustics G15', 262],
+    ['River Acoustics DM-1000', 184],
+    ['River Acoustics G12', 141],
+    ['X PRO AUDIO M-5000', 70],
+    ['X PRO AUDIO MIX12', 98],
+    ['River Acoustics K10', 54],
+    ['River Acoustics S15 MK2', 26],
+    ['Ultra 1860 Set', 18],
+    ['River Acoustics K18', 13],
+    ['อื่นๆ', 39],
+  ];
+  makePie('chartAgentProduct', ap.map(x=>x[0]), ap.map(x=>x[1]),
+    ['#00c3ff','#00e5a0','#7b5cf0','#f0b429','#ff6b35','#4d9fff','#ff4560','#a855f7','#22d3ee','#64748b']);
+
+  // Agents table
+  const tbA = document.getElementById('tbAgents');
+  const agTotal = agentsData.reduce((s,d)=>s+d.total,0);
+  agentSorted.forEach((d,i) => {
+    tbA.innerHTML += `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="product-name">${d.name}</td>
+      <td class="right num-val">${fmtNum(d.qty)}</td>
+      <td class="right num-green">฿${fmtNum(d.total)}</td>
+      <td>
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${(d.total/agTotal*100).toFixed(0)}%;background:var(--green)"></div></div>
+          <span style="font-size:11px;color:var(--text2);min-width:38px">${pct(d.total,agTotal)}</span>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  // Retail Cost Charts
+  makeHBar('chartRetailCost',
+    retailCostData.map(d=>d.name.replace('River Acoustics ','')),
+    retailCostData.map(d=>d.cost),
+    retailCostData.map((_,i)=>`hsl(${270+i*10},60%,60%)`)
+  );
+  makePie('chartRetailCostPie',
+    retailCostData.slice(0,6).map(d=>d.name.replace('River Acoustics ','')),
+    retailCostData.slice(0,6).map(d=>d.cost),
+    ['#7b5cf0','#00c3ff','#00e5a0','#f0b429','#ff6b35','#ff4560']
+  );
+
+  // Retail cost table
+  const tbR = document.getElementById('tbRetailCost');
+  const rcTotal = retailCostData.reduce((s,d)=>s+d.cost,0);
+  retailCostData.forEach((d,i) => {
+    tbR.innerHTML += `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="product-name">${d.name}</td>
+      <td class="right num-val">${fmtNum(d.qty)}</td>
+      <td class="right num-gold">฿${fmtNum(d.cost)}</td>
+      <td>
+        <div class="bar-wrap">
+          <div class="bar-bg"><div class="bar-fill" style="width:${(d.cost/rcTotal*100).toFixed(0)}%;background:var(--accent2)"></div></div>
+          <span style="font-size:11px;color:var(--text2);min-width:38px">${pct(d.cost,rcTotal)}</span>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  // Shopee charts
+  const shopeeFiltered = shopeeData.filter(d=>d.rev>0);
+  new Chart(document.getElementById('chartShopeeProfit'), {
+    type: 'bar',
+    data: {
+      labels: shopeeFiltered.map(d=>d.name.replace('River Acoustics ','').replace('X PRO AUDIO ','')),
+      datasets: [{ data: shopeeFiltered.map(d=>d.profit), backgroundColor: shopeeFiltered.map(d=>d.profit>=0?'rgba(0,229,160,0.7)':'rgba(255,69,96,0.7)'), borderRadius: 6 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ฿'+ctx.raw.toLocaleString() }}},
+      scales: {
+        x: { grid: { color: '#1e2d47' }, ticks: { callback: v => '฿'+(v/1000).toFixed(0)+'K' }},
+        y: { grid: { display: false }, ticks: { font: { size: 10 } }}
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartShopeeMargin'), {
+    type: 'bar',
+    data: {
+      labels: shopeeFiltered.map(d=>d.name.replace('River Acoustics ','').replace('X PRO AUDIO ','')),
+      datasets: [{ data: shopeeFiltered.map(d=>+(d.profit/d.rev*100).toFixed(1)), backgroundColor: shopeeFiltered.map(d=>d.profit>=0?'rgba(0,195,255,0.6)':'rgba(255,69,96,0.6)'), borderRadius: 6 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' '+ctx.raw.toFixed(1)+'%' }}},
+      scales: {
+        x: { grid: { color: '#1e2d47' }, ticks: { callback: v => v+'%' }},
+        y: { grid: { display: false }, ticks: { font: { size: 10 } }}
+      }
+    }
+  });
+
+  // Shopee table
+  const tbS = document.getElementById('tbShopee');
+  shopeeFiltered.forEach((d,i) => {
+    const marginPct = (d.profit/d.rev*100).toFixed(1);
+    tbS.innerHTML += `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="product-name">${d.name}</td>
+      <td class="right" style="color:var(--text2)">฿${fmtNum(d.cost)}</td>
+      <td class="right num-val">฿${fmtNum(d.rev)}</td>
+      <td class="right ${d.profit>=0?'num-green':'num-red'}">฿${fmtNum(d.profit)}</td>
+      <td class="right ${parseFloat(marginPct)>=20?'num-green':parseFloat(marginPct)<0?'num-red':'num-gold'}">${marginPct}%</td>
+    </tr>`;
+  });
+
+  // LAZADA table
+  const tbL = document.getElementById('tbLazada');
+  lazadaData.forEach((d,i) => {
+    const m = (d.profit/d.rev*100).toFixed(1);
+    tbL.innerHTML += `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="product-name">${d.name}</td>
+      <td class="right" style="color:var(--text2)">฿${fmtNum(d.cost)}</td>
+      <td class="right num-val">฿${fmtNum(d.rev)}</td>
+      <td class="right ${d.profit>=0?'num-green':'num-red'}">฿${fmtNum(d.profit)}</td>
+      <td class="right ${parseFloat(m)>=15?'num-green':parseFloat(m)<0?'num-red':'num-gold'}">${m}%</td>
+    </tr>`;
+  });
+
+  // ROAS Charts
+  const roasNoUltra = roasData.filter(d=>d.roas < 1000); // exclude outlier for chart
+  new Chart(document.getElementById('chartROAS'), {
+    type: 'bar',
+    data: {
+      labels: roasNoUltra.map(d=>d.name.replace('River Acoustics ','').replace('X PRO AUDIO ','')),
+      datasets: [{ data: roasNoUltra.map(d=>d.roas), backgroundColor: roasNoUltra.map(d=>d.grade==='S'?'rgba(0,195,255,0.7)':d.grade==='A'?'rgba(0,229,160,0.7)':'rgba(255,69,96,0.6)'), borderRadius: 6 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ROAS: '+ctx.raw+'x' }}},
+      scales: {
+        x: { grid: { color: '#1e2d47' }, ticks: { callback: v => v+'x' }},
+        y: { grid: { display: false }, ticks: { font: { size: 11 } }}
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartSpendRev'), {
+    type: 'bar',
+    data: {
+      labels: roasData.map(d=>d.name.replace('River Acoustics ','').replace('X PRO AUDIO ','')),
+      datasets: [
+        { label: 'Spend', data: roasData.map(d=>d.spend), backgroundColor: 'rgba(240,180,41,0.7)', borderRadius: 4 },
+        { label: 'Revenue', data: roasData.map(d=>d.rev), backgroundColor: 'rgba(0,195,255,0.5)', borderRadius: 4 },
+      ]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: ctx => ' '+ctx.dataset.label+': ฿'+ctx.raw.toLocaleString() }}},
+      scales: {
+        x: { grid: { color: '#1e2d47' }, ticks: { callback: v => '฿'+(v/1e6).toFixed(1)+'M' }},
+        y: { grid: { display: false }, ticks: { font: { size: 10 } }}
+      }
+    }
+  });
+
+  // ROAS table
+  const tbROAS = document.getElementById('tbROAS');
+  roasData.forEach(d => {
+    const gradeClass = 'grade-'+d.grade;
+    const gradeLabel = d.grade==='S'?'S ยอดเยี่ยม':d.grade==='A'?'A ดีมาก':'C ต่ำ';
+    tbROAS.innerHTML += `<tr>
+      <td class="product-name">${d.name}</td>
+      <td class="right" style="color:var(--text2)">${d.ads}</td>
+      <td class="right" style="color:var(--text2)">${fmtNum(d.clicks)}</td>
+      <td class="right num-gold">฿${fmtNum(d.spend)}</td>
+      <td class="right num-val">฿${fmtNum(d.rev)}</td>
+      <td class="right num-green">${d.roas}x</td>
+      <td><span class="grade-badge ${gradeClass}">${gradeLabel}</span></td>
+    </tr>`;
+  });
+});
+</script>
+</body>
+</html>
