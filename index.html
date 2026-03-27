@@ -149,6 +149,7 @@
   <button class="tab-btn" onclick="showTab('shopee',this)"><span>🟠</span> Shopee</button>
   <button class="tab-btn" onclick="showTab('lazada',this)"><span>🔵</span> LAZADA</button>
   <button class="tab-btn" onclick="showTab('ads',this)"><span>📢</span> ROAS & Ads</button>
+  <button class="tab-btn" onclick="showTab('compare',this)"><span>📅</span> ม.ค. vs ก.พ.</button>
 </div>
 
 <div class="main">
@@ -422,6 +423,68 @@
       <thead><tr><th>สินค้า</th><th class="right">Ads</th><th class="right">Clicks</th><th class="right">Spend (฿)</th><th class="right">Revenue (฿)</th><th class="right">ROAS</th><th>Grade</th></tr></thead>
       <tbody id="tbROAS"></tbody>
     </table>
+  </div>
+</div>
+
+<!-- ===== COMPARE JAN vs FEB ===== -->
+<div id="page-compare" class="page">
+  <div class="section-title">
+    <div class="dot" style="background:var(--gold)"></div>
+    <h2>เปรียบเทียบยอดขาย มกราคม vs กุมภาพันธ์ 2569</h2>
+    <span class="subtitle">Month-over-Month</span>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <div class="stat-card gold"><div class="stat-label">รายได้รวม ม.ค.</div><div class="stat-value" style="color:var(--gold)">16.17M</div><div class="stat-sub">฿16,172,944</div></div>
+    <div class="stat-card"><div class="stat-label">รายได้รวม ก.พ.</div><div class="stat-value" style="color:var(--accent)">11.73M</div><div class="stat-sub">฿11,727,858</div></div>
+    <div class="stat-card red"><div class="stat-label">เปลี่ยนแปลง MoM</div><div class="stat-value" style="color:var(--red)">-27.4%</div><div class="stat-sub">-฿4,445,086</div></div>
+    <div class="stat-card gold"><div class="stat-label">GP รวม ม.ค.</div><div class="stat-value" style="color:var(--gold)">5.85M</div><div class="stat-sub">฿5,850,579 · 36.2%</div></div>
+    <div class="stat-card green"><div class="stat-label">GP รวม ก.พ.</div><div class="stat-value" style="color:var(--green)">3.87M</div><div class="stat-sub">฿3,868,881 · 33.0%</div></div>
+    <div class="stat-card warn"><div class="stat-label">Ads ม.ค.</div><div class="stat-value" style="font-size:18px">164K</div><div class="stat-sub">฿164,423 · ROAS N/A</div></div>
+    <div class="stat-card warn"><div class="stat-label">Ads ก.พ.</div><div class="stat-value" style="font-size:18px">256K</div><div class="stat-sub">฿256,232 · ROAS 45.8x</div></div>
+  </div>
+
+  <!-- Channel comparison charts -->
+  <div class="chart-grid" style="margin-bottom:28px">
+    <div class="chart-card">
+      <div class="chart-title">ยอดขายรายช่องทาง — ม.ค. vs ก.พ. (฿)</div>
+      <canvas id="chartCompareRev" height="260"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Gross Margin % รายช่องทาง — ม.ค. vs ก.พ.</div>
+      <canvas id="chartCompareMargin" height="260"></canvas>
+    </div>
+  </div>
+
+  <!-- Revenue table -->
+  <div class="table-card" style="margin-bottom:28px">
+    <div class="table-header"><h3>ยอดขายรายช่องทาง · เปรียบเทียบ ม.ค. vs ก.พ. 2569</h3></div>
+    <table>
+      <thead><tr>
+        <th>ช่องทาง</th>
+        <th class="right">ม.ค. 2569 (฿)</th>
+        <th class="right">ก.พ. 2569 (฿)</th>
+        <th class="right">เปลี่ยนแปลง (฿)</th>
+        <th class="right">% เปลี่ยนแปลง</th>
+        <th class="right">Margin ม.ค.</th>
+        <th class="right">Margin ก.พ.</th>
+      </tr></thead>
+      <tbody id="tbCompare"></tbody>
+    </table>
+  </div>
+
+  <!-- GP comparison chart full width -->
+  <div class="chart-card full" style="margin-bottom:28px">
+    <div class="chart-title">กำไรสุทธิ (Gross Profit) รายช่องทาง — ม.ค. vs ก.พ. (฿)</div>
+    <canvas id="chartCompareGP" height="140"></canvas>
+  </div>
+
+  <!-- Note box -->
+  <div class="info-box">
+    <h3>📌 หมายเหตุข้อมูล</h3>
+    <p>ข้อมูล <strong>ม.ค. 2569</strong> มาจากไฟล์ FINAL_JAN_v2.pptx · ข้อมูล <strong>ก.พ. 2569</strong> มาจาก River_Dashboard_FEB2026<br>
+    ยอด Lazada ม.ค. ไม่มีในรายงาน จึงรวมอยู่ในส่วน ขายปลีก · GP ก.พ. เป็นตัวเลขประมาณการจากข้อมูลต้นทุนที่มี</p>
   </div>
 </div>
 
@@ -944,6 +1007,78 @@ window.addEventListener('DOMContentLoaded', () => {
       <td><span class="grade-badge grade-${d.grade}">${gl}</span></td>
     </tr>`;
   });
+  // ── COMPARE JAN vs FEB ──
+  const compareData = [
+    {ch:'ตัวแทนจำหน่าย', janRev:10970099, febRev:7372664, janGP:4260427, febGP:2611580, janM:38.8, febM:35.4},
+    {ch:'ขายปลีก (Zort)', janRev:3181262,  febRev:2256799, janGP:1184390, febGP:856525,  janM:37.2, febM:37.6},
+    {ch:'Shopee',          janRev:2021583,  febRev:1895526, janGP:405761,  febGP:348139,  janM:20.1, febM:18.3},
+    {ch:'LAZADA',          janRev:0,        febRev:202869,  janGP:0,       febGP:52637,   janM:0,    febM:25.9},
+  ];
+
+  const cLabels = compareData.filter(d=>d.janRev>0||d.febRev>0).map(d=>d.ch);
+  const cJanRev = compareData.filter(d=>d.janRev>0||d.febRev>0).map(d=>d.janRev);
+  const cFebRev = compareData.filter(d=>d.janRev>0||d.febRev>0).map(d=>d.febRev);
+
+  new Chart(document.getElementById('chartCompareRev'), {
+    type:'bar',
+    data:{
+      labels:cLabels,
+      datasets:[
+        {label:'ม.ค. 2569', data:cJanRev, backgroundColor:'rgba(240,180,41,0.75)', borderRadius:6},
+        {label:'ก.พ. 2569', data:cFebRev, backgroundColor:'rgba(0,195,255,0.65)', borderRadius:6},
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#7a8ba3',font:{size:11}}}},scales:{x:{grid:{display:false},ticks:{color:'#7a8ba3'}},y:{grid:{color:'#1e2d47'},ticks:{callback:v=>'฿'+(v/1e6).toFixed(1)+'M',color:'#7a8ba3'}}}}
+  });
+
+  new Chart(document.getElementById('chartCompareMargin'), {
+    type:'bar',
+    data:{
+      labels:compareData.filter(d=>d.janM>0||d.febM>0).map(d=>d.ch),
+      datasets:[
+        {label:'ม.ค. Margin%', data:compareData.filter(d=>d.janM>0||d.febM>0).map(d=>d.janM), backgroundColor:'rgba(240,180,41,0.75)', borderRadius:6},
+        {label:'ก.พ. Margin%', data:compareData.filter(d=>d.janM>0||d.febM>0).map(d=>d.febM), backgroundColor:'rgba(0,195,255,0.65)', borderRadius:6},
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#7a8ba3',font:{size:11}}}},scales:{x:{grid:{display:false},ticks:{color:'#7a8ba3'}},y:{grid:{color:'#1e2d47'},ticks:{callback:v=>v+'%',color:'#7a8ba3'},max:50}}}
+  });
+
+  new Chart(document.getElementById('chartCompareGP'), {
+    type:'bar',
+    data:{
+      labels:['ตัวแทน','ขายปลีก','Shopee','LAZADA*','รวมทั้งหมด'],
+      datasets:[
+        {label:'GP ม.ค. 2569', data:[4260427,1184390,405761,0,5850579-1000], backgroundColor:'rgba(240,180,41,0.75)', borderRadius:6},
+        {label:'GP ก.พ. 2569', data:[2611580,856525,348139,52637,3868881], backgroundColor:'rgba(0,229,160,0.65)', borderRadius:6},
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#7a8ba3',font:{size:11}}}},scales:{x:{grid:{display:false},ticks:{color:'#7a8ba3'}},y:{grid:{color:'#1e2d47'},ticks:{callback:v=>'฿'+(v/1e6).toFixed(2)+'M',color:'#7a8ba3'}}}}
+  });
+
+  // Compare table
+  const tbCmp = document.getElementById('tbCompare');
+  const allCh = [
+    ...compareData,
+    {ch:'รวมทั้งหมด', janRev:16172944, febRev:11727858, janGP:5850579, febGP:3868881, janM:36.2, febM:33.0, isTot:true}
+  ];
+  allCh.forEach(d => {
+    const diff = d.febRev - d.janRev;
+    const pctDiff = d.janRev > 0 ? ((diff/d.janRev)*100).toFixed(1) : 'N/A';
+    const diffClass = diff >= 0 ? 'num-green' : 'num-red';
+    const pctStr = d.janRev > 0 ? `<span class="${diffClass}">${diff>=0?'+':''}${pctDiff}%</span>` : '<span style="color:var(--text3)">N/A</span>';
+    const diffStr = d.janRev > 0 ? `<span class="${diffClass}">${diff>=0?'+':''}฿${fmtN(Math.abs(diff))}</span>` : '<span style="color:var(--text3)">N/A</span>';
+    const rowStyle = d.isTot ? 'style="background:rgba(0,195,255,0.05);font-weight:700"' : '';
+    tbCmp.innerHTML += `<tr ${rowStyle}>
+      <td class="product-name" style="${d.isTot?'color:var(--accent)':''}">${d.ch}</td>
+      <td class="right num-gold">${d.janRev>0?'฿'+fmtN(d.janRev):'<span style="color:var(--text3)">–</span>'}</td>
+      <td class="right num-cyan">฿${fmtN(d.febRev)}</td>
+      <td class="right">${d.janRev>0?diffStr:'<span style="color:var(--text3)">ข้อมูลใหม่</span>'}</td>
+      <td class="right">${pctStr}</td>
+      <td class="right ${d.janM>0?'num-gold':'num-gray'}">${d.janM>0?d.janM.toFixed(1)+'%':'–'}</td>
+      <td class="right ${marginClass(d.febM)}">${d.febM.toFixed(1)}%</td>
+    </tr>`;
+  });
+
 });
 </script>
 </body>
