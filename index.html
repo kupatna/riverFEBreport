@@ -168,6 +168,9 @@
     <div class="stat-card red"><div class="stat-label">LAZADA</div><div class="stat-value">203K</div><div class="stat-sub">฿202,869 · 1.7%</div></div>
     <div class="stat-card warn"><div class="stat-label">ค่า Ads (Facebook)</div><div class="stat-value">256K</div><div class="stat-sub">฿256,232</div></div>
     <div class="stat-card green"><div class="stat-label">Overall ROAS</div><div class="stat-value" style="color:var(--green)">45.8x</div><div class="stat-sub">Best: Ultra 1860 · 4,695x</div></div>
+    <div class="stat-card green"><div class="stat-label">กำไรรวมทุกช่องทาง</div><div class="stat-value" style="color:var(--green)">3.87M</div><div class="stat-sub">฿3,868,881 (ประมาณ)</div></div>
+    <div class="stat-card gold"><div class="stat-label">% กำไร / ยอดขาย</div><div class="stat-value" style="color:var(--gold)">33.0%</div><div class="stat-sub">Gross Margin ทุกช่องทาง</div></div>
+    <div class="stat-card purple"><div class="stat-label">Margin แยกช่องทาง</div><div class="stat-value" style="font-size:13px;color:var(--accent2)">ตัวแทน 35.4%</div><div class="stat-sub">ปลีก 37.6% · Shopee 18.3% · Lazada 25.9%</div></div>
 
   </div>
   <div class="chart-grid-3">
@@ -180,6 +183,33 @@
       <canvas id="chartTopProducts" height="260"></canvas>
     </div>
   </div>
+  <!-- Profit Overview Section -->
+  <div class="chart-grid" style="margin-bottom:28px">
+    <div class="chart-card">
+      <div class="chart-title">กำไรรวม รายช่องทาง (฿)</div>
+      <canvas id="chartProfitByChannel" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">% กำไร (Gross Margin) รายช่องทาง</div>
+      <canvas id="chartMarginByChannel" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card" style="margin-bottom:28px">
+    <div class="table-header"><h3>สรุปกำไร &amp; Margin รายช่องทาง</h3></div>
+    <table>
+      <thead><tr>
+        <th>ช่องทาง</th>
+        <th class="right">ยอดขาย (฿)</th>
+        <th class="right">ต้นทุนรวม (฿)</th>
+        <th class="right">กำไร (฿)</th>
+        <th class="right">Gross Margin %</th>
+        <th>สัดส่วนกำไร</th>
+      </tr></thead>
+      <tbody id="tbProfitSummary"></tbody>
+    </table>
+  </div>
+
   <div class="chart-card full" style="margin-bottom:28px">
     <div class="chart-title">ยอดขายรายสินค้า ZORT รวม (฿)</div>
     <canvas id="chartZortBar" height="150"></canvas>
@@ -692,6 +722,81 @@ window.addEventListener('DOMContentLoaded', () => {
       <td class="right"><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${(t/totalRev*100).toFixed(0)}%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div><span style="font-size:11px;color:var(--text2);min-width:38px">${pct(t,totalRev)}</span></div></td>
     </tr>`;
   });
+
+  // ── PROFIT SUMMARY (Overview) ──
+  const channelProfit = [
+    {name:'ตัวแทนจำหน่าย', rev:7372664, cost:4021084, profit:2611580, color:'#00e5a0'},
+    {name:'ขายปลีก (Zort)', rev:2256799, cost:1419482, profit:856525,  color:'#7b5cf0'},
+    {name:'Shopee',          rev:1895526, cost:1547887, profit:348139,  color:'#ff6b35'},
+    {name:'LAZADA',          rev:202869,  cost:150232,  profit:52637,   color:'#4d9fff'},
+  ];
+  const totalProfit = channelProfit.reduce((s,d)=>s+d.profit,0);
+
+  new Chart(document.getElementById('chartProfitByChannel'), {
+    type:'bar',
+    data:{
+      labels: channelProfit.map(d=>d.name),
+      datasets:[
+        {label:'กำไร', data:channelProfit.map(d=>d.profit), backgroundColor:channelProfit.map(d=>d.color+'cc'), borderRadius:8},
+        {label:'ต้นทุน', data:channelProfit.map(d=>d.cost), backgroundColor:'rgba(255,255,255,0.06)', borderRadius:8},
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom',labels:{color:'#7a8ba3',font:{size:11}}}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11},color:'#7a8ba3'}},
+        y:{grid:{color:'#1e2d47'},ticks:{callback:v=>'฿'+(v/1e6).toFixed(1)+'M',color:'#7a8ba3'}}
+      }
+    }
+  });
+
+  new Chart(document.getElementById('chartMarginByChannel'), {
+    type:'bar',
+    data:{
+      labels: channelProfit.map(d=>d.name),
+      datasets:[{
+        label:'Gross Margin %',
+        data: channelProfit.map(d=>+(d.profit/d.rev*100).toFixed(1)),
+        backgroundColor: channelProfit.map(d=>d.profit/d.rev>=0.3?'#00e5a0':d.profit/d.rev>=0.15?'#f0b429':'#ff6b35'),
+        borderRadius:8
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false},datalabels:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:11},color:'#7a8ba3'}},
+        y:{grid:{color:'#1e2d47'},ticks:{callback:v=>v+'%',color:'#7a8ba3'},max:50}
+      }
+    }
+  });
+
+  const tbPS = document.getElementById('tbProfitSummary');
+  channelProfit.forEach(d => {
+    const m = (d.profit/d.rev*100).toFixed(1);
+    const mClass = d.profit/d.rev>=0.30?'num-green':d.profit/d.rev>=0.15?'num-gold':'num-warn';
+    tbPS.innerHTML += `<tr>
+      <td class="product-name" style="color:${d.color}">${d.name}</td>
+      <td class="right num-cyan">฿${fmtN(d.rev)}</td>
+      <td class="right num-gray">฿${fmtN(d.cost)}</td>
+      <td class="right num-green">฿${fmtN(d.profit)}</td>
+      <td class="right ${mClass}">${m}%</td>
+      <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${(d.profit/totalProfit*100).toFixed(0)}%;background:${d.color}"></div></div><span style="font-size:11px;color:var(--text2);min-width:38px">${pct(d.profit,totalProfit)}</span></div></td>
+    </tr>`;
+  });
+  // Total row
+  const totalRev2 = channelProfit.reduce((s,d)=>s+d.rev,0);
+  const totalCost2 = channelProfit.reduce((s,d)=>s+d.cost,0);
+  const overallMargin = (totalProfit/totalRev2*100).toFixed(1);
+  tbPS.innerHTML += `<tr style="background:rgba(0,195,255,0.05);border-top:1px solid var(--border)">
+    <td class="product-name" style="color:var(--accent);font-weight:700">รวมทุกช่องทาง</td>
+    <td class="right num-cyan" style="font-weight:700">฿${fmtN(totalRev2)}</td>
+    <td class="right num-gray" style="font-weight:700">฿${fmtN(totalCost2)}</td>
+    <td class="right num-green" style="font-weight:700">฿${fmtN(totalProfit)}</td>
+    <td class="right num-green" style="font-weight:700">${overallMargin}%</td>
+    <td><span style="font-size:11px;color:var(--accent)">100%</span></td>
+  </tr>`;
 
   // ── AGENTS ──
   const agSorted = [...agentsList].sort((a,b)=>b.total-a.total);
